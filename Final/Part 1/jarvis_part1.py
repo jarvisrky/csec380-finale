@@ -1,15 +1,12 @@
-##### FINAL - Part 1 #####
-##### CSEC-380/480 - Dylan Jarvis ####
+##### FINAL - CSEC-380/480 - Dylan Jarvis ####
 
 
-'''
-1) 10 Points: GitHub API. See PDF for Instructions.
-'''
+''' 1) 10 Points: GitHub API. See PDF for Instructions. '''
 
 import os
 import requests
 
-# Token is read from the GITHUB_TOKEN environment variable so it never ends up in the submission.
+# Token is read from the GITHUB_TOKEN env
 #   PowerShell:  $env:GITHUB_TOKEN = "ghp_xxx"
 #   Bash:        export GITHUB_TOKEN=ghp_xxx
 github_api_url = "https://api.github.com"
@@ -44,17 +41,16 @@ def create_issue(repo, title, body):
         print(f"Issue creation Error: {response.status_code} - {response.json()}")
 
 def add_comment(repo, issue_number, comment):
-    """Add a comment to an existing issue."""
+    """Add a comment to existing issue."""
     url = f"{github_api_url}/repos/{repo}/issues/{issue_number}/comments"
     data = {"body": comment}
     response = requests.post(url, headers=headers, json=data)
 
+    
     if response.status_code == 201:
         print(f"Comment added: {response.json()['html_url']}")
     else:
         print(f"Comment Error: {response.status_code} - {response.json()}")
-
-# Replace YOUR_GITHUB_USERNAME / YOUR_REPO with your own before running
-list_repos("YOUR_GITHUB_USERNAME")
-create_issue("YOUR_GITHUB_USERNAME/YOUR_REPO", "New Issue", "This is a New issue.")
-add_comment("YOUR_GITHUB_USERNAME/YOUR_REPO", 1, "This is a sample comment")  # Issue number is whatever issue you want to add a comment to
+list_repos("jarvisrky")
+create_issue("jarvisrky/CSEC380-finale", "New Issue", " New issue.")
+add_comment("jarvisrky/CSEC380-finale", 1, "Test Comment")
