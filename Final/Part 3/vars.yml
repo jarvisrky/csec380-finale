@@ -5,10 +5,12 @@ pg_image: docker.io/library/postgres:16
 pg_host: 127.0.0.1
 pg_port: 5432
 db_name: flask_db
-db_user: djarvis
-db_password: csec380480
+db_user: djarvis3
+db_password: csec380-1337
 
-# Flask app
+
+
+# Flask
 flask_image_name: localhost/user_registration:latest
-flask_container_name: jarvis_app
+flask_container: jarvis_app
 flask_port: 5000
