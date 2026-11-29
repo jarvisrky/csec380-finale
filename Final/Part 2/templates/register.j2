@@ -38,10 +38,10 @@
 <body>
     <h2>User Registration</h2>
     <form action="{{ url_for('register') }}" method="POST">
-        {% for key, field in fields.items() %}
+        {% for goober in fields.values() %}
         <div class="form-group">
-            <label for="{{ field.name }}">{{ field.description }}</label>
-            <input type="text" id="{{ field.name }}" name="{{ field.name }}" required placeholder="{{ field.placeholder }}">
+            <label for="{{ goober.name }}">{{ goober.description }}</label>
+            <input type="text" id="{{ goober.name }}" name="{{ goober.name }}" required placeholder="{{ goober.placeholder }}">
         </div>
         {% endfor %}
 
@@ -50,8 +50,8 @@
             <label for="department">Department:</label>
             <select id="department" name="department" required>
                 <option value="" disabled selected>Select your department</option>
-                {% for dept in departments %}
-                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                {% for squad in departments %}
+                <option value="{{ squad.id }}">{{ squad.name }}</option>
                 {% endfor %}
             </select>
         </div>

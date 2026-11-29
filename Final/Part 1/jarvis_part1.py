@@ -1,56 +1,46 @@
-##### FINAL - CSEC-380/480 - Dylan Jarvis ####
+##### FINAL - Part 1 #####
+##### CSEC-380/480 - Dylan Jarvis ####
 
 
-''' 1) 10 Points: GitHub API. See PDF for Instructions. '''
+'''
+1) 10 Points: GitHub API. See PDF for Instructions.
+'''
 
 import os
 import requests
 
-# Token is read from the GITHUB_TOKEN env
-#   PowerShell:  $env:GITHUB_TOKEN = "ghp_xxx"
-#   Bash:        export GITHUB_TOKEN=ghp_xxx
 github_api_url = "https://api.github.com"
 auth_token = os.environ.get("GITHUB_TOKEN", "")
-headers = {
-    "Authorization": f"Bearer {auth_token}",
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-}
+headers = {"Authorization": f"Bearer {auth_token}"}
 
 def list_repos(username):
     """Fetch repositories for a specific user"""
-    url = f"{github_api_url}/users/{username}/repos"
-    response = requests.get(url, headers=headers, params={"per_page": 100})
-
-    if response.status_code == 200:
-        for repo in response.json():
-            print(f"Repo: {repo['name']}")
-            print(f"Description: {repo['description']}")
+    gh_gossip = requests.get(f"{github_api_url}/users/{username}/repos", headers=headers)
+    if gh_gossip.status_code == 200:
+        for shiny_repo in gh_gossip.json():
+            print(f"Repo: {shiny_repo['name']}")
+            print(f"Description: {shiny_repo['description']}")
     else:
-        print(f"Failed to fetch repositories. Status code: {response.status_code}")
+        print(f"Failed to fetch repositories. Status code: {gh_gossip.status_code}")
 
 def create_issue(repo, title, body):
     """Create GitHub Issue for specific repo"""
-    url = f"{github_api_url}/repos/{repo}/issues"
-    data = {"title": title, "body": body}
-    response = requests.post(url, headers=headers, json=data)
-
-    if response.status_code == 201:
-        print(f"Issue created: {response.json()['html_url']}")
+    complaint_box = {"title": title, "body": body}
+    gh_gossip = requests.post(f"{github_api_url}/repos/{repo}/issues", headers=headers, json=complaint_box)
+    if gh_gossip.status_code == 201:
+        print(f"Issue created: {gh_gossip.json()['html_url']}")
     else:
-        print(f"Issue creation Error: {response.status_code} - {response.json()}")
+        print(f"Issue creation Error: {gh_gossip.status_code} - {gh_gossip.json()}")
 
 def add_comment(repo, issue_number, comment):
-    """Add a comment to existing issue."""
-    url = f"{github_api_url}/repos/{repo}/issues/{issue_number}/comments"
-    data = {"body": comment}
-    response = requests.post(url, headers=headers, json=data)
-
-    
-    if response.status_code == 201:
-        print(f"Comment added: {response.json()['html_url']}")
+    """Add a comment to an existing issue."""
+    two_cents = {"body": comment}
+    gh_gossip = requests.post(f"{github_api_url}/repos/{repo}/issues/{issue_number}/comments", headers=headers, json=two_cents)
+    if gh_gossip.status_code == 201:
+        print(f"Comment added: {gh_gossip.json()['html_url']}")
     else:
-        print(f"Comment Error: {response.status_code} - {response.json()}")
+        print(f"Comment Error: {gh_gossip.status_code} - {gh_gossip.json()}")
+
 list_repos("jarvisrky")
-create_issue("jarvisrky/CSEC380-finale", "New Issue", " New issue.")
-add_comment("jarvisrky/CSEC380-finale", 1, "Test Comment")
+create_issue("jarvisrky/csec380-finale", "New Issue", "This is a New issue.")
+add_comment("jarvisrky/csec380-finale", 1, "This is a sample comment")

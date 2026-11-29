@@ -1,23 +1,10 @@
 ---
-# Deploys the user registration app with Podman:
-#   Play 1 - Postgres container, database, and users table
-#   Play 2 - Build the Flask image from the Containerfile
-#   Play 3 - Run the Flask container and verify it responds
-#
-# Requirements on the host:
-#   ansible-galaxy collection install containers.podman community.postgresql
-#   psycopg2 for the host's Python (e.g. sudo apt install python3-psycopg2)
-#
-# Both containers use host networking so the app reaches Postgres at 127.0.0.1:5432
-# (matching the hardcoded DB settings in jarvis_app.py).
-
-- name: Play 1 - Deploy Postgres DB, add table schema
+- name: Play 1 - Postgres container, database, and schema
   hosts: localhost
   connection: local
   gather_facts: false
   vars_files:
     - vars.yml
-
   tasks:
     - name: Pull/Deploy Postgres container
       containers.podman.podman_container:
@@ -30,41 +17,26 @@
           POSTGRES_PASSWORD: "{{ db_password }}"
           POSTGRES_DB: "{{ db_name }}"
 
-    - name: Wait for Postgres to listen on the host port
-      ansible.builtin.wait_for:
-        host: "{{ pg_host }}"
-        port: "{{ pg_port }}"
-        timeout: 60
-
-    - name: Check Postgres availability
+    - name: Check Postgres is running and accepting connections
       community.postgresql.postgresql_ping:
         login_host: "{{ pg_host }}"
         login_port: "{{ pg_port }}"
         login_user: "{{ db_user }}"
         login_password: "{{ db_password }}"
-        login_db: postgres   # default maintenance DB always exists, even before flask_db is created
-      register: pg_ping
-      until: pg_ping.is_available | default(false)
+        login_db: "{{ db_name }}"
+      register: pg_heartbeat
+      until: pg_heartbeat.is_available | default(false)
       retries: 15
       delay: 2
 
-    - name: Verify database exists
-      community.postgresql.postgresql_db:
-        name: "{{ db_name }}"
-        login_host: "{{ pg_host }}"
-        login_port: "{{ pg_port }}"
-        login_user: "{{ db_user }}"
-        login_password: "{{ db_password }}"
-        state: present
-
-    - name: Verify table exists
+    - name: Ensure users table exists
       community.postgresql.postgresql_table:
-        name: user(s)
-        login_db: "{{ db_name }}"
+        name: users
         login_host: "{{ pg_host }}"
         login_port: "{{ pg_port }}"
         login_user: "{{ db_user }}"
         login_password: "{{ db_password }}"
+        login_db: "{{ db_name }}"
         columns:
           - id SERIAL PRIMARY KEY
           - first_name VARCHAR(100) NOT NULL
@@ -72,8 +44,6 @@
           - phone_number VARCHAR(30)
           - email_address VARCHAR(255)
           - department VARCHAR(100)
-        state: present
-
 
 - name: Play 2 - Build Flask image from Containerfile
   hosts: localhost
@@ -81,42 +51,32 @@
   gather_facts: false
   vars_files:
     - vars.yml
-
   tasks:
-    - name: Build Flask
+    - name: Build Flask image
       containers.podman.podman_image:
         name: "{{ flask_image_name }}"
         path: "{{ playbook_dir }}"
-        build:
-          file: "{{ playbook_dir }}/Containerfile"
-        force: true #false for non-persistent
+        force: true
 
-
-- name: Play 3 - Run Flask container
+- name: Play 3 - Run the Flask container
   hosts: localhost
   connection: local
   gather_facts: false
   vars_files:
     - vars.yml
-
   tasks:
-    - name: Run the Flask container
+    - name: Run Flask container
       containers.podman.podman_container:
         name: "{{ flask_container_name }}"
         image: "{{ flask_image_name }}"
         state: started
         network: host
-        recreate: true   #persistent
+        recreate: true
 
-    - name: Wait for the Flask app to respond
+    - name: Check Flask webpage responds
       ansible.builtin.uri:
         url: "http://localhost:{{ flask_port }}/"
-        status_code: 200
-      register: flask_page
-      until: flask_page.status == 200
+      register: flask_pulse
+      until: flask_pulse.status == 200
       retries: 15
       delay: 2
-
-    - name: App Summary
-      ansible.builtin.debug:
-        msg: "Flask is up: http://localhost:{{ flask_port }} ... connected to Postgres: {{ pg_host }}:{{ pg_port }}/{{ db_name }}"

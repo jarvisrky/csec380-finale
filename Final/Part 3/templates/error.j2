@@ -20,9 +20,8 @@
 </head>
 <body>
     <h2>Error</h2>
-    {# Flask doesn't auto-escape .j2 files, so escape the URL-supplied message to block reflected XSS #}
-    {% if message %}
-    <p style="color: red;">{{ message | e }}</p>
+    {% if oopsie %}
+    <p style="color: red;">{{ oopsie | e }}</p>
     {% endif %}
     <p><a href="{{ url_for('index') }}">Go back to the registration form</a></p>
 </body>
