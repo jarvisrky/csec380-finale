@@ -1,11 +1,6 @@
 ##### FINAL - Part 1 #####
 ##### CSEC-380/480 - Dylan Jarvis ####
 
-
-'''
-1) 10 Points: GitHub API. See PDF for Instructions.
-'''
-
 import os
 import requests
 

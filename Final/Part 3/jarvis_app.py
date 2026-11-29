@@ -1,10 +1,6 @@
 ##### FINAL - Part 3 #####
 ##### CSEC-380/480 - Dylan Jarvis ####
 
-'''
-3) Flask registration app from Part 2 that saves valid registrations to Postgres.
-'''
-
 from flask import Flask, render_template, request, redirect, url_for
 import re
 import logging

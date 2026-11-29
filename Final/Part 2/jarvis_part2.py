@@ -1,10 +1,6 @@
 ##### FINAL - Part 2 #####
 ##### CSEC-380/480 - Dylan Jarvis ####
 
-'''
-2) 10 Points: Flask/Jinja/Regex/Logging. See PDF for Instructions.
-'''
-
 from flask import Flask, render_template, request, redirect, url_for
 import re
 import logging
